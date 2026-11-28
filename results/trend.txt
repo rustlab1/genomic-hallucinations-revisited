@@ -1,0 +1,7 @@
+anchor=openai/gpt-3.5-turbo-0613 wrong=45.8% CI=(41.9,49.3)
+expiration threshold=9.2%
+best form=linear params=[-10.182]
+AICc: constant=162.9, linear=127.6, exponential=130.2, logistic=128.9
+fitted e at latest model=0.24 -> weakened
+expiry date=2027-01-17 22:47:09.431438096
+dropped models (API failures >20%): []

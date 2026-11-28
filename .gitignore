@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.DS_Store
+openrouter_key.txt
+*.zip
+*.docx
+results/pilot*/
+results/forced_pilot/
+data_v2/HOM_MouseHumanSequence.rpt

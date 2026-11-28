@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint when available."
+type: software
+title: "GeneTuring revisited: genomic hallucinations of 24 large language models, 2023 to 2026"
+version: "1.0.0"
+date-released: "2026-11-28"
+url: "https://github.com/rustlab1/geneturing-revisited"
+repository-code: "https://github.com/rustlab1/geneturing-revisited"
+license: MIT
+authors:
+  - family-names: Rust
+    given-names: Ruslan
+    affiliation: "Zilkha Neurogenetic Institute, Keck School of Medicine, University of Southern California"
+    orcid: "https://orcid.org/0000-0003-3376-3453"

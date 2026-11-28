@@ -1,0 +1,10 @@
+task,lookup,not_answered,answered
+Gene alias,0,60,40
+Ensembl ID to symbol,0,13,110
+Gene to chromosome,0,176,26
+SNP to chromosome,398,0,0
+SNP to gene,396,0,0
+Disease to genes,0,10,18
+Protein-coding or not,0,0,42
+DNA to species,0,160,38
+DNA to human genome,365,0,0
