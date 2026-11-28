@@ -4,8 +4,8 @@ type: software
 title: "GeneTuring revisited: genomic hallucinations of 24 large language models, 2023 to 2026"
 version: "1.0.0"
 date-released: "2026-11-28"
-url: "https://github.com/rustlab1/geneturing-revisited"
-repository-code: "https://github.com/rustlab1/geneturing-revisited"
+url: "https://github.com/rustlab1/genomic-hallucinations-revisited"
+repository-code: "https://github.com/rustlab1/genomic-hallucinations-revisited"
 license: MIT
 authors:
   - family-names: Rust
