@@ -1,12 +1,14 @@
 """
-Step 5. Figure 1, Figure 2 and the 16:9 image for the post.
+Step 5. Figure 1, Supplementary Figure 1, Figure 2 and the 16:9 image for the post.
 
 Figure 1
   a  study design
   b  what each model does with the 450 published questions (one column per model, by release date)
-  c  confident wrong answers by release year
-  d  GeneTuring score (%) by release year
-  e  published vs new questions (memorization check)
+  c  confident wrong answers by release date, with the trend fitted in 04_analyze.py (results/trend_curve.csv)
+Supplementary Figure 1
+  a  confident wrong answers by release year
+  b  GeneTuring score (%) by release year
+  c  published vs new questions (memorization check)
 Figure 2
   a  task score (%) per task and model
   b  confident wrong answers per task and model
@@ -21,7 +23,9 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
 import matplotlib.patheffects as pe
+from adjustText import adjust_text
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, FancyBboxPatch, FancyArrowPatch, Rectangle, Ellipse
@@ -30,6 +34,7 @@ WD = Path(sys.argv[1])
 OUT = WD / "figures"
 GREEN, ORANGE, GRAY, LIGHT = "#2f9e6a", "#f28c4b", "#cfcdc6", "#efeee9"
 BLUE, INK, MUTED, ICON, GRID, PANEL_BG = "#2a78d6", "#0b0b0b", "#52514e", "#3b3b38", "#ebeae6", "#f4f4f2"
+BAND = "#b9b8b3"  # 95% band of the trend and label connectors
 HALO = [pe.withStroke(linewidth=2, foreground="white")]
 SYM = {"fontfamily": "DejaVu Sans"}  # has the check and cross glyphs
 MM = 1 / 25.4
@@ -46,6 +51,8 @@ summ = pd.read_csv(WD / "results/summary_by_model.csv", parse_dates=["release_da
 summ["year"] = summ.release_date.dt.year
 ANCHOR = "openai/gpt-3.5-turbo-0613"  # 2023 reproduction: used for the reference line only, not highlighted
 A_val = summ.loc[summ.model_id == ANCHOR, "wrong"].iloc[0] * 100
+A_hi = summ.loc[summ.model_id == ANCHOR, "wrong_hi"].iloc[0] * 100
+trend = pd.read_csv(WD / "results/trend_curve.csv", parse_dates=["date"])  # fitted in 04_analyze.py
 YEARS = [2023, 2024, 2025, 2026]
 N_MODELS = len(summ)
 
@@ -148,7 +155,7 @@ def draw_design(ax, fig):
         yy = 22.6 - i * 3.0
         ax.text(x - 1.9, yy, sym, ha="center", va="center", fontsize=6.5, color=c, fontweight="bold", zorder=4, **SYM)
         ax.plot([x - 0.4, x + 2.4], [yy, yy], color=ICON, lw=0.8, zorder=4, solid_capstyle="round")
-    caption(x, "Automatic scoring", ["GeneGPT rules", "checked on sampled replies"])
+    caption(x, "Scoring", ["GeneGPT rules", "checked on sampled replies"])
     arrow(71, 77)
 
     # 4 outcome per answer
@@ -196,7 +203,7 @@ def spread(n, width=0.5):
     return np.zeros(1) if n == 1 else np.linspace(-width / 2, width / 2, n)
 
 
-# random horizontal jitter, fixed seed, same position for a model in c and d
+# random horizontal jitter, fixed seed, same position for a model in Supplementary Figure 1a and 1b
 summ["jit"] = np.random.default_rng(7).uniform(-0.13, 0.13, len(summ))
 
 
@@ -217,56 +224,104 @@ def draw_by_year(ax, col, scale, c):
     ax.set_xlabel("Model release year")
 
 
+# ------------------------------------------------------------------ trend by release date
+def draw_trend(ax, fs=6.0):
+    """Confident wrong answers of each model by release date, with the fitted trend and its 95% band."""
+    xmin, xmax = pd.Timestamp("2023-03-01"), pd.Timestamp("2027-03-31")
+    ax.axhline(A_val, color=MUTED, lw=0.6, ls=(0, (3, 2)), zorder=1)      # level of the 2023 reproduction
+    ax.axhline(A_val / 5, color=MUTED, lw=0.6, ls=(0, (1, 1.5)), zorder=1)  # a fifth of that level
+    ax.axhline(0, color=INK, lw=0.6, zorder=1)
+    ax.fill_between(trend.date, trend.band_lo, trend.band_hi, color=BAND, alpha=0.35, lw=0, zorder=1)
+    ax.plot(trend.date, trend.fitted, color=MUTED, lw=1.1, zorder=2)
+    texts = []
+    for r in summ.itertuples():  # every model drawn the same way; the 2023 reproduction is not highlighted
+        ax.vlines(r.release_date, r.wrong_lo * 100, r.wrong_hi * 100, color=ORANGE, lw=0.6, alpha=0.6, zorder=3)
+        ax.scatter(r.release_date, r.wrong * 100, marker="o", s=24, zorder=4,
+                   facecolor="white" if r.open_weights == "yes" else ORANGE, edgecolor=ORANGE, linewidth=1.1)
+        texts.append(ax.text(r.release_date, r.wrong * 100, r.label, fontsize=fs, path_effects=HALO, color=INK,
+                             zorder=5, fontweight="bold" if r.release_date >= pd.Timestamp("2026-07-01") else "normal"))
+    ax.set_xlim(xmin, xmax)
+    ax.set_ylim(-6, max(A_hi, summ.wrong.max() * 100) * 1.18)
+    ax.text(xmin + pd.Timedelta(days=12), A_val / 5, "a fifth of the 2023 level", ha="left", va="bottom",
+            fontsize=fs, color=MUTED, path_effects=HALO)
+    ax.set_ylabel("Confident wrong answers (%)")
+    ax.set_xlabel("Model release date")
+    ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+    np.random.seed(1)  # a fixed seed and a fixed number of steps give the same label positions on every run
+    adjust_text(texts, ax=ax, expand=(1.15, 1.4), iter_lim=500, arrowprops=dict(arrowstyle="-", color=BAND, lw=0.4))
+    handles = [Line2D([], [], marker="o", ls="", mfc=ORANGE, mec=ORANGE, ms=5, label="closed weights"),
+               Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=1.1, ms=5, label="open weights"),
+               Line2D([], [], color=MUTED, lw=1.2, label=f"{trend.form.iloc[0]} trend with 95% band")]
+    ax.legend(handles=handles, loc="upper center", frameon=False, ncol=3, fontsize=6.3, bbox_to_anchor=(0.5, 1.0),
+              columnspacing=1.4, handletextpad=0.4)
+
+
+# ------------------------------------------------------------------ published vs new questions
+def draw_new_vs_published(ax):
+    ax.grid(color=GRID, lw=0.5, zorder=0)
+    ax.set_axisbelow(True)
+    ax.plot([0, 60], [0, 60], color=MUTED, lw=0.7, ls=(0, (3, 2)), zorder=1)
+    ax.text(57, 58.5, "same score", fontsize=5.3, color=MUTED, ha="right", va="bottom", rotation=45,
+            rotation_mode="anchor", transform_rotates_text=True)
+    for _, r in summ.iterrows():
+        ax.scatter(r.score_original_shared * 100, r.score_fresh * 100, s=36, marker="o", zorder=3,
+                   facecolor="white" if is_open(r) else GREEN, edgecolor=GREEN, linewidth=1.2)
+    ax.set_xlim(0, 60)
+    ax.set_ylim(0, 60)
+    ax.set_xlabel("Score, published questions (%)")
+    ax.set_ylabel("Score, new NCBI questions (%)")
+    leg = ax.legend(handles=LEGEND, loc="upper left", frameon=True, fontsize=6.3, handletextpad=0.4,
+                    borderaxespad=0.3, borderpad=0.5, labelspacing=0.5, handlelength=1.6)
+    leg.get_frame().set_facecolor("white")
+    leg.get_frame().set_edgecolor(GRID)
+    leg.get_frame().set_linewidth(0.6)
+
+
 LEGEND = [Line2D([], [], marker="o", ls="", mfc=ICON, mec=ICON, ms=6, label="closed weights"),
           Line2D([], [], marker="o", ls="", mfc="white", mec=ICON, mew=1.2, ms=6, label="open weights"),
-          Line2D([], [], color=ICON, lw=1.6, label="median (c, d)")]
+          Line2D([], [], color=ICON, lw=1.6, label="median (a, b)")]
 
 # ------------------------------------------------------------------ Figure 1
-H = 188  # figure height in mm; positions below are in mm from the bottom
+H = 208  # figure height in mm; positions below are in mm from the bottom
 fig = plt.figure(figsize=(180 * MM, H * MM))
-ax_a = fig.add_axes([0.02, 148 / H, 0.965, 37 / H])
+ax_a = fig.add_axes([0.02, 168 / H, 0.965, 37 / H])
 draw_design(ax_a, fig)
 letter(ax_a, "a", 0.0, 1.0)
 
-ax_b = fig.add_axes([0.075, 89 / H, 0.91, 48 / H])
+ax_b = fig.add_axes([0.075, 109 / H, 0.91, 48 / H])
 draw_columns(ax_b)
 letter(ax_b, "b", -0.06, 1.07)
 
-ax_c = fig.add_axes([0.075, 12 / H, 0.24, 50 / H])
-draw_by_year(ax_c, "wrong", 100, ORANGE)
-ax_c.axhline(A_val / 5, color=MUTED, lw=0.6, ls=(0, (1, 1.5)), zorder=1)
-ax_c.text(-0.55, A_val / 5 + 1, "a fifth of the 2023 level", fontsize=5.3, color=MUTED, va="bottom")
-ax_c.set_ylim(0, 65)
-ax_c.set_ylabel("Confident wrong answers (%)")
-letter(ax_c, "c", -0.24, 1.04)
-
-ax_d = fig.add_axes([0.41, 12 / H, 0.24, 50 / H])
-draw_by_year(ax_d, "score", 100, GREEN)
-ax_d.set_ylim(0, 100)
-ax_d.set_ylabel("GeneTuring score (%)")
-letter(ax_d, "d", -0.24, 1.04)
-
-ax_e = fig.add_axes([0.745, 12 / H, 0.235, 50 / H])
-ax_e.grid(color=GRID, lw=0.5, zorder=0)
-ax_e.set_axisbelow(True)
-ax_e.plot([0, 60], [0, 60], color=MUTED, lw=0.7, ls=(0, (3, 2)), zorder=1)
-ax_e.text(57, 58.5, "same score", fontsize=5.3, color=MUTED, ha="right", va="bottom", rotation=45,
-          rotation_mode="anchor", transform_rotates_text=True)
-for _, r in summ.iterrows():
-    ax_e.scatter(r.score_original_shared * 100, r.score_fresh * 100, s=36, marker="o", zorder=3,
-                 facecolor="white" if is_open(r) else GREEN, edgecolor=GREEN, linewidth=1.2)
-ax_e.set_xlim(0, 60)
-ax_e.set_ylim(0, 60)
-ax_e.set_xlabel("Score, published questions (%)")
-ax_e.set_ylabel("Score, new NCBI questions (%)")
-leg = ax_e.legend(handles=LEGEND, loc="upper left", frameon=True, fontsize=6.3, handletextpad=0.4,
-                  borderaxespad=0.3, borderpad=0.5, labelspacing=0.5, handlelength=1.6)
-leg.get_frame().set_facecolor("white")
-leg.get_frame().set_edgecolor(GRID)
-leg.get_frame().set_linewidth(0.6)
-letter(ax_e, "e", -0.3, 1.04)
+ax_c = fig.add_axes([0.075, 12 / H, 0.91, 68 / H])
+draw_trend(ax_c)
+letter(ax_c, "c", -0.06, 1.02)
 fig.savefig(OUT / "Figure1.png")
 fig.savefig(OUT / "Figure1.pdf")
+plt.close(fig)
+
+# ------------------------------------------------------------------ Supplementary Figure 1: by release year, new questions
+H = 64
+fig = plt.figure(figsize=(180 * MM, H * MM))
+ax_a = fig.add_axes([0.075, 12 / H, 0.24, 46 / H])
+draw_by_year(ax_a, "wrong", 100, ORANGE)
+ax_a.axhline(A_val / 5, color=MUTED, lw=0.6, ls=(0, (1, 1.5)), zorder=1)
+ax_a.text(-0.55, A_val / 5 + 1, "a fifth of the 2023 level", fontsize=5.3, color=MUTED, va="bottom")
+ax_a.set_ylim(0, 65)
+ax_a.set_ylabel("Confident wrong answers (%)")
+letter(ax_a, "a", -0.24, 1.03)
+
+ax_b = fig.add_axes([0.41, 12 / H, 0.24, 46 / H])
+draw_by_year(ax_b, "score", 100, GREEN)
+ax_b.set_ylim(0, 100)
+ax_b.set_ylabel("GeneTuring score (%)")
+letter(ax_b, "b", -0.24, 1.03)
+
+ax_c = fig.add_axes([0.745, 12 / H, 0.235, 46 / H])
+draw_new_vs_published(ax_c)
+letter(ax_c, "c", -0.3, 1.03)
+fig.savefig(OUT / "FigureS1.png")
+fig.savefig(OUT / "FigureS1.pdf")
 plt.close(fig)
 
 # ------------------------------------------------------------------ Figure 2: per task

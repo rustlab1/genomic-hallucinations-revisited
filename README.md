@@ -20,7 +20,7 @@ The study re-tests the 450 questions of nine GeneTuring tasks (Hou and Ji, 2023)
 | `results/summary_by_model.csv`, `score_by_task.csv`, `wrong_by_task.csv` | per-model and per-task results on the published and new questions |
 | `results/v2_*.csv` | extended set: per-model summary, per-task shares, sequence tasks by length, prior use of renamed symbols, output tokens and cost |
 | `results/dont_know_*.csv`, `results/forced_*.csv` | "I don't know" answers by question group, and the outcome when these questions were asked again |
-| `results/trend.txt` | trend fit of confident wrong answers by release date |
+| `results/trend.txt`, `results/trend_curve.csv` | trend fit of confident wrong answers by release date, and the fitted curve shown in Figure 1c |
 | `figures/` | Figures 1 to 3 and Supplementary Figures 1 to 3 (PNG and PDF) |
 | `scripts/` | the twelve steps below |
 | `data_raw/geneturing.csv` | GeneTuring questions from Hugging Face (`vladimire/geneturing`) |
@@ -36,8 +36,8 @@ python -m pip install -r requirements.txt
 # scoring, tables and figures from the saved replies (no model calls)
 python scripts/03_score.py . selftest      # scoring rules against all gold answers
 python scripts/03_score.py . raw           # results/scored_raw.csv
-python scripts/04_analyze.py .             # summaries, trend fit, Supplementary Figure 1
-python scripts/05_figure1.py .             # Figures 1 and 2
+python scripts/04_analyze.py .             # summaries and trend fit
+python scripts/05_figure1.py .             # Figures 1 and 2, Supplementary Figure 1
 python scripts/08_v2_score.py . raw_v2     # results/scored_raw_v2.csv
 python scripts/09_v2_figure3.py .          # extended-set tables and Figure 3
 python scripts/10_tokens_cost.py .         # output tokens and cost, Supplementary Figure 3
@@ -51,8 +51,8 @@ To build the questions and query the models again:
 python scripts/01_prep_questions.py .      # questions.csv (queries dbSNP)
 OPENROUTER_API_KEY=... python scripts/02_run_models.py .          # about 1 hour, about US$51
 python scripts/07_v2_questions.py .        # questions_v2.csv (downloads HGNC and MGI tables)
-OPENROUTER_API_KEY=... python scripts/02_run_models.py . --v2     # about 1.5 hours, about US$61
-OPENROUTER_API_KEY=... python scripts/12_forced_answers.py .      # about US$37
+OPENROUTER_API_KEY=... python scripts/02_run_models.py . --v2     # about 1.5 hours, about US$60
+OPENROUTER_API_KEY=... python scripts/12_forced_answers.py .      # about US$36
 ```
 
 Building the questions again draws a new random sample, and the model identifiers in `models.csv` may stop being served over time. `scripts/06_references.py` writes the reference list of the manuscript as RIS and BibTeX.
