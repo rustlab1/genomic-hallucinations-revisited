@@ -1,11 +1,11 @@
 """
-Step 10. Output tokens and API cost against accuracy on the extended question set (Supplementary Figure 2,
+Step 10. Output tokens and API cost against accuracy on the extended question set (Supplementary Figure 3,
 Supplementary Table 3).
 
 Output tokens include reasoning tokens. Cost is the amount OpenRouter billed for each call (November 2026 prices).
 Both are averaged over the 240 questions with sequences of 30 to 960 nt, the same questions as in Figure 3b to e.
 
-Writes results/v2_tokens_cost_by_model.csv and figures/FigureS2.png/.pdf.
+Writes results/v2_tokens_cost_by_model.csv and figures/FigureS3.png/.pdf.
 Usage: python3 -I 10_tokens_cost.py <workdir>
 """
 import glob, json, sys
@@ -90,6 +90,6 @@ handles = [Line2D([], [], marker="o", ls="", mfc=c, mec=c, ms=5, label=str(y)) f
 handles += [Line2D([], [], marker="o", ls="", mfc="white", mec=MUTED, mew=1.1, ms=5, label="open weights")]
 axes[0].legend(handles=handles, loc="lower right", frameon=True, facecolor="white", edgecolor=GRID, ncol=1,
                handletextpad=0.3, borderpad=0.5, labelspacing=0.35)
-fig.savefig(WD / "figures/FigureS2.png")
-fig.savefig(WD / "figures/FigureS2.pdf")
+fig.savefig(WD / "figures/FigureS3.png")
+fig.savefig(WD / "figures/FigureS3.pdf")
 print("done")

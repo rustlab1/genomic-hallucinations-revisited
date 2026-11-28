@@ -1,5 +1,5 @@
 """
-Step 11. Were "I don't know" answers justified? (Supplementary Figure 3)
+Step 11. Were "I don't know" answers justified? (Supplementary Figure 2)
 
 Each "I don't know" answer to the 450 published questions is placed in one of three groups:
   database lookup   the question belongs to a task that needs dbSNP or the genome sequence
@@ -13,7 +13,7 @@ instruction that required an answer (step 12, scored with: python3 -I 03_score.p
 and 3 (forced) before this step; without results/scored_forced.csv, only panels a and b are drawn.
 
 Writes results/dont_know_by_model.csv, results/dont_know_by_task_frontier.csv, results/forced_by_group.csv,
-results/forced_by_model.csv and figures/FigureS3.png/.pdf.
+results/forced_by_model.csv and figures/FigureS2.png/.pdf.
 Usage: python3 -I 11_dont_know.py <workdir>
 """
 import sys
@@ -187,6 +187,6 @@ if FORCED:
                handleheight=0.9, columnspacing=1.4, handletextpad=0.4, borderaxespad=0)
     fig.text(0.01, 43 / H, "c", fontsize=9, fontweight="bold", va="bottom")
     fig.text(0.52, 43 / H, "d", fontsize=9, fontweight="bold", va="bottom")
-fig.savefig(WD / "figures/FigureS3.png")
-fig.savefig(WD / "figures/FigureS3.pdf")
+fig.savefig(WD / "figures/FigureS2.png")
+fig.savefig(WD / "figures/FigureS2.pdf")
 print("done")

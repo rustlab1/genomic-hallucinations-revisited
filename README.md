@@ -40,9 +40,9 @@ python scripts/04_analyze.py .             # summaries, trend fit, Supplementary
 python scripts/05_figure1.py .             # Figures 1 and 2
 python scripts/08_v2_score.py . raw_v2     # results/scored_raw_v2.csv
 python scripts/09_v2_figure3.py .          # extended-set tables and Figure 3
-python scripts/10_tokens_cost.py .         # output tokens and cost, Supplementary Figure 2
+python scripts/10_tokens_cost.py .         # output tokens and cost, Supplementary Figure 3
 python scripts/03_score.py . forced        # results/scored_forced.csv
-python scripts/11_dont_know.py .           # "I don't know" answers, Supplementary Figure 3
+python scripts/11_dont_know.py .           # "I don't know" answers, Supplementary Figure 2
 ```
 
 To build the questions and query the models again:

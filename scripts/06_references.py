@@ -8,29 +8,34 @@ import json, sys, time, urllib.request
 from pathlib import Path
 
 OUT = Path(sys.argv[1])
-REFS = [  # (number in the reference list, DOI or None when written by hand); version 6 of the manuscript
+REFS = [  # (number in the reference list, DOI or None when written by hand); version 13 of the manuscript
     (1, "10.64898/2026.10.25.26366455"), (2, "10.1093/bib/bbad493"), (3, "10.1038/s41586-023-06291-2"),
-    (4, "10.1038/s41592-024-02235-4"), (5, "10.1038/s41586-024-07421-0"), (6, "10.7759/cureus.39238"),
-    (7, "10.1101/2023.03.11.532238"), (8, "10.1093/bioinformatics/btae075"), (9, "10.1093/bib/bbaf492"),
-    (10, "10.48550/arXiv.2407.10362"), (11, "10.48550/arXiv.2604.09554"), (12, "10.18653/v1/2026.acl-long.1655"),
-    (13, "10.1145/3770855.3817489"), (14, "10.1038/s41591-024-03097-1"), (15, None),
-    (16, "10.48550/arXiv.2509.04664"), (17, "10.48550/arXiv.2207.05221"), (18, "10.1093/nar/gkae979"),
-    (19, "10.1093/nar/gkac888"), (20, "10.1093/nar/gkae1071"), (21, "10.1093/genetics/iyae031"),
-    (22, "10.1145/3767695.3769488"), (23, "10.48550/arXiv.2601.10581"), (24, "10.64898/2026.06.30.735556"),
-    (25, "10.1038/s41592-025-02748-6"), (26, "10.1038/s41586-026-10176-5"), (27, "10.1038/s41592-024-02523-z"),
-    (28, "10.48550/arXiv.2403.12958"), (29, "10.1038/s41588-020-0669-3"), (30, "10.48550/arXiv.2506.09038"),
-    (31, None), (32, None), (33, "10.1002/humu.22981")]
+    (4, "10.1038/s41592-024-02235-4"), (5, "10.1016/j.celrep.2026.117285"), (6, "10.1038/s41586-024-07421-0"),
+    (7, "10.7759/cureus.39238"), (8, "10.1101/2023.03.11.532238"), (9, "10.1093/bioinformatics/btae075"),
+    (10, "10.1093/bib/bbaf492"), (11, "10.48550/arXiv.2407.10362"), (12, "10.48550/arXiv.2604.09554"),
+    (13, "10.18653/v1/2026.acl-long.1655"), (14, "10.1145/3770855.3817489"), (15, "10.1038/s41591-024-03097-1"),
+    (16, None), (17, "10.48550/arXiv.2509.04664"), (18, "10.48550/arXiv.2207.05221"), (19, "10.1093/nar/gkae979"),
+    (20, "10.1093/nar/gkac888"), (21, "10.1093/nar/gkae1071"), (22, "10.1093/genetics/iyae031"),
+    (23, "10.1145/3767695.3769488"), (24, "10.48550/arXiv.2601.10581"), (25, "10.64898/2026.06.30.735556"),
+    (26, "10.1038/s41592-025-02748-6"), (27, "10.1038/s41586-026-10176-5"), (28, "10.1038/s41592-024-02523-z"),
+    (29, "10.48550/arXiv.2403.12958"), (30, "10.1038/s41588-020-0669-3"), (31, "10.48550/arXiv.2506.09038"),
+    (32, None), (33, "10.1126/science.adz4351"), (34, "10.1038/s41592-026-03029-6"),
+    (35, "10.1038/s41551-026-01634-6"), (36, "10.3389/fimmu.2022.1080482"), (37, "10.1007/s10456-023-09870-z"),
+    (38, "10.1186/s12950-023-00346-x"), (39, "10.1093/stmcls/sxaf055"), (40, "10.64898/2026.04.11.717950"),
+    (41, "10.1101/2024.09.30.615824"), (42, "10.1186/s12974-025-03437-z"), (43, "10.1038/s41467-025-63725-3"),
+    (44, "10.64898/2026.07.01.735865"), (45, "10.1016/j.stemcr.2021.11.007"), (46, "10.1101/2023.06.26.546577"),
+    (47, "10.3389/fncel.2025.1603657"), (48, "10.64898/2026.06.11.731740"), (49, None), (50, "10.1002/humu.22981")]
 MANUAL_RIS = {
-    15: "TY  - ELEC\nAU  - Zou group\nTI  - LLM claims shelf life: fitting how each claim changes over time\nPY  - 2026\n"
+    16: "TY  - ELEC\nAU  - Zou group\nTI  - LLM claims shelf life: fitting how each claim changes over time\nPY  - 2026\n"
         "UR  - https://zou-group.github.io/llm-claims-shelf-life/\nY2  - 2026-11-20\nER  - \n",
-    32: "TY  - DATA\nTI  - GeneTuring question set (vladimire/geneturing)\nPB  - Hugging Face\nPY  - 2024\n"
+    49: "TY  - DATA\nTI  - GeneTuring question set (vladimire/geneturing)\nPB  - Hugging Face\nPY  - 2024\n"
         "UR  - https://huggingface.co/datasets/vladimire/geneturing\nN1  - Apache-2.0 licence; questions from Hou and Ji, 2023\n"
         "Y2  - 2026-11-20\nER  - \n",
-    31: "TY  - CONF\nAU  - Bindal, Vipra\nTI  - Obscure or Invented? Auditing Gene Identifier Knowledge Across Twelve Language Models\n"
+    32: "TY  - CONF\nAU  - Bindal, Vipra\nTI  - Obscure or Invented? Auditing Gene Identifier Knowledge Across Twelve Language Models\n"
         "T2  - NeurIPS 2026 Workshop on Agentic AI for Biological Discovery\nPY  - 2026\n"
         "UR  - https://openreview.net/forum?id=whLwg62tk0\nY2  - 2026-11-20\nER  - \n",
     # GeneTuring version 1 (2023): the DOI now resolves to the 2025 revision with new authors, so v1 is written by hand
-    7: "TY  - JOUR\nAU  - Hou, Wenpin\nAU  - Ji, Zhicheng\nTI  - GeneTuring tests GPT models in genomics\nT2  - bioRxiv\n"
+    8: "TY  - JOUR\nAU  - Hou, Wenpin\nAU  - Ji, Zhicheng\nTI  - GeneTuring tests GPT models in genomics\nT2  - bioRxiv\n"
        "PY  - 2023\nDO  - 10.1101/2023.03.11.532238\nUR  - https://doi.org/10.1101/2023.03.11.532238\n"
        "N1  - Version 1, posted March 2023\nER  - \n",
 }
